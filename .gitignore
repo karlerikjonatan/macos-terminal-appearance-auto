@@ -2,6 +2,7 @@
 config.sh
 
 # Build / runtime artifacts
+.build/
 *.log
 AppleInterfaceThemeObserver
 *.o

@@ -45,7 +45,8 @@ chmod +x "$INSTALL_DIR/sync-terminal-profile.sh"
 
 # ---- 3. Compile the observer ----------------------------------------------
 echo "Compiling observer..."
-swiftc -O "$REPO_DIR/src/AppleInterfaceThemeObserver.swift" -o "$PROGRAM"
+swiftc -O "$REPO_DIR/src/TerminalProfileSynchronizer.swift" \
+    "$REPO_DIR/src/AppleInterfaceThemeObserver.swift" -o "$PROGRAM"
 
 # ---- 4. Render the launchd plist -----------------------------------------
 sed -e "s|__LABEL__|$LABEL|g" \
