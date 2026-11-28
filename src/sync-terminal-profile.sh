@@ -4,6 +4,7 @@
 # on an appearance change.
 #
 # Profile names come from the installed config file written by install.sh.
+# Exit 3 means Terminal was closed; the observer must not cache that as a sync.
 
 CONFIG="$HOME/Library/Application Support/macos-terminal-appearance-auto/config"
 if [ -f "$CONFIG" ]; then
@@ -28,7 +29,7 @@ else
     PROFILE="$LIGHT_PROFILE"
 fi
 
-echo "$(date '+%Y-%m-%d %H:%M:%S.%3N') sync: AppleInterfaceStyle='$STYLE' -> profile='$PROFILE'"
+echo "$(date '+%Y-%m-%d %H:%M:%S.%3N') sync: appearance='$STYLE' -> profile='$PROFILE'"
 
 OUT="$(/usr/bin/osascript <<EOF 2>&1
 tell application "System Events"
@@ -43,11 +44,18 @@ if isRunning then
             end repeat
         end repeat
     end tell
+    return "synced"
+else
+    return "deferred"
 end if
 EOF
 )"
 STATUS=$?
-if [ -n "$OUT" ] || [ "$STATUS" -ne 0 ]; then
+if [ "$STATUS" -eq 0 ] && [ "$OUT" = "deferred" ]; then
+    echo "$(date '+%Y-%m-%d %H:%M:%S.%3N') Terminal is not running; sync deferred"
+    exit 3
+fi
+if [ "$OUT" != "synced" ] || [ "$STATUS" -ne 0 ]; then
     echo "$(date '+%Y-%m-%d %H:%M:%S.%3N') osascript exit=$STATUS output: $OUT"
 fi
 exit "$STATUS"
